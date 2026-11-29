@@ -1,0 +1,40 @@
+{
+  "format": "ptsma-template",
+  "version": 1,
+  "kind": "layout",
+  "name": "Lưới 3 ảnh dọc",
+  "album": {
+    "pageWidth": 30,
+    "pageHeight": 30,
+    "dpi": 300
+  },
+  "layers": [
+    {
+      "kind": "photo",
+      "rotation": 0,
+      "opacity": 1,
+      "xf": 0.04,
+      "yf": 0.04,
+      "wf": 0.29333333333333333,
+      "hf": 0.92
+    },
+    {
+      "kind": "photo",
+      "rotation": 0,
+      "opacity": 1,
+      "xf": 0.35333333333333333,
+      "yf": 0.04,
+      "wf": 0.29333333333333333,
+      "hf": 0.92
+    },
+    {
+      "kind": "photo",
+      "rotation": 0,
+      "opacity": 1,
+      "xf": 0.6666666666666667,
+      "yf": 0.04,
+      "wf": 0.29333333333333333,
+      "hf": 0.92
+    }
+  ]
+}

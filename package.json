@@ -1,0 +1,13 @@
+{
+  "dependencies": {
+    "ag-psd": "^28.5.1",
+    "konva": "^9.3.22",
+    "pdf-lib": "^1.17.1",
+    "sharp": "^0.34.5"
+  },
+  "description": "PT SMA — app dàn trang album của studio",
+  "main": "main.js",
+  "name": "ptsma",
+  "private": true,
+  "version": "1.16.1"
+}

@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>PT SMA — Dàn trang album</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, 'Segoe UI', Arial, sans-serif; background: #1e1f24; color: #e8e9eb; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+  header { display: flex; align-items: center; gap: 6px; padding: 7px 10px; background: #26272e; border-bottom: 1px solid #3a3b44; flex-wrap: wrap; }
+  header .logo { font-weight: 700; font-size: 17px; margin-right: 4px; }
+  header .logo span { color: #f0b429; }
+  header .sep { width: 1px; height: 22px; background: #4a4b57; margin: 0 3px; }
+  button { background: #34353f; color: #e8e9eb; border: 1px solid #4a4b57; border-radius: 6px; padding: 5px 10px; cursor: pointer; font-size: 12.5px; }
+  button:hover { background: #41424e; }
+  button.primary { background: #b7791f; border-color: #b7791f; color: #fff; }
+  button.primary:hover { background: #d69a2d; }
+  button:disabled { opacity: .45; cursor: default; }
+  #status { font-size: 12.5px; color: #b9bbc4; margin-left: auto; max-width: 460px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  main { flex: 1; display: flex; min-height: 0; }
+  #left { width: 208px; background: #232329; border-right: 1px solid #3a3b44; display: flex; flex-direction: column; min-height: 0; }
+  .tabs { display: flex; }
+  .tabs button { flex: 1; border: none; border-radius: 0; background: #2c2d35; padding: 8px 0; }
+  .tabs button.active { background: #232329; color: #f0b429; font-weight: 600; }
+  .tabpage { flex: 1; overflow-y: auto; padding: 8px; min-height: 0; }
+  h3 { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: #9a9ca6; margin: 4px 0 8px; }
+  .spread-item { padding: 7px 9px; border-radius: 6px; cursor: pointer; font-size: 13px; margin-bottom: 6px; background: #2c2d35; display: flex; flex-direction: column; gap: 5px; }
+  .spread-item .spread-meta { display: flex; justify-content: space-between; gap: 6px; align-items: baseline; }
+  .spread-item img.spread-thumb { width: 100%; display: block; border-radius: 4px; background: #1d1e24; object-fit: cover; }
+  /* Bottom horizontal spread strip; left panel shows photos */
+  #center-col { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+  #spread-strip { height: 126px; flex: 0 0 auto; display: flex; gap: 10px; align-items: stretch; padding: 8px 10px; background: #202127; border-top: 1px solid #33343c; }
+  #spread-strip .strip-controls { display: flex; flex-direction: column; gap: 5px; justify-content: center; flex: 0 0 auto; }
+  #spread-strip .strip-controls .row { margin: 0; }
+  #spread-list { display: flex; gap: 8px; overflow-x: auto; overflow-y: hidden; flex: 1; align-items: stretch; padding-bottom: 2px; }
+  #spread-list .spread-item { flex: 0 0 auto; width: 140px; margin-bottom: 0; }
+  #spread-list .spread-item img.spread-thumb { height: 62px; }
+  #spread-list .empty { align-self: center; }
+  .spread-item:hover { background: #35363f; }
+  .spread-item.active { background: #b7791f; color: #fff; }
+  .row { display: flex; gap: 5px; margin: 6px 0; flex-wrap: wrap; }
+  .row button { flex: 1; padding: 4px 6px; font-size: 12px; }
+  #photo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .photo-cell { background: #2c2d35; border-radius: 6px; padding: 4px; cursor: grab; position: relative; }
+  .photo-cell:hover { outline: 2px solid #f0b429; }
+  .photo-cell img { width: 100%; height: 64px; object-fit: cover; border-radius: 4px; display: block; }
+  .photo-cell .pn { font-size: 10px; color: #b9bbc4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 3px; }
+  .badge { position: absolute; top: 6px; left: 6px; font-size: 9.5px; padding: 1px 5px; border-radius: 7px; background: rgba(0,0,0,.65); color: #ffd97a; }
+  select, input[type=text], input[type=number], textarea { background: #17181c; color: #e8e9eb; border: 1px solid #4a4b57; border-radius: 5px; padding: 4px 6px; font-size: 12.5px; }
+  select { width: 100%; margin-bottom: 6px; }
+  #stage-wrap { flex: 1; position: relative; background: #17181c; overflow: hidden; }
+  #stage { position: absolute; inset: 0; }
+  #zoombar { position: absolute; right: 10px; bottom: 10px; display: flex; gap: 6px; z-index: 5; }
+  #hint { position: absolute; left: 10px; bottom: 10px; z-index: 5; font-size: 11.5px; color: #8b8d97; background: rgba(0,0,0,.45); padding: 4px 8px; border-radius: 5px; }
+  #side { width: 318px; background: #232329; border-left: 1px solid #3a3b44; overflow-y: auto; padding: 10px; }
+  .layer-item { padding: 6px 8px; border-radius: 6px; cursor: pointer; font-size: 12.5px; margin-bottom: 3px; background: #2c2d35; display: flex; gap: 7px; align-items: center; }
+  .layer-item:hover { background: #35363f; }
+  .layer-item.active { outline: 2px solid #f0b429; }
+  .layer-item .kind { font-size: 10px; padding: 1px 6px; border-radius: 8px; background: #4a4b57; flex-shrink: 0; }
+  .layer-item .kind.photo { background: #2f5d3a; }
+  .layer-item .kind.text { background: #274b73; }
+  .layer-item .kind.image { background: #6b4d8f; }
+  .layer-item .nm { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; }
+  .layer-item .eye { opacity: .75; font-size: 12px; }
+  #props { margin-top: 10px; font-size: 12.5px; line-height: 1.5; color: #cfd0d6; }
+  #props .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 6px 0; }
+  #props label { font-size: 11px; color: #9a9ca6; display: block; }
+  #props input[type=number], #props input[type=text] { width: 100%; }
+  #props textarea { width: 100%; min-height: 54px; resize: vertical; }
+  #props input[type=range] { width: 100%; }
+  .warn { background: #5a4416; border: 1px solid #8a6d1f; color: #ffd97a; border-radius: 6px; padding: 7px 9px; font-size: 12px; margin-top: 10px; line-height: 1.5; }
+  .ok-note { background: #274b33; border: 1px solid #2f5d3a; color: #b7e4c7; border-radius: 6px; padding: 7px 9px; font-size: 12px; margin-top: 10px; line-height: 1.5; }
+  .empty { color: #8b8d97; font-size: 13px; padding: 12px 4px; line-height: 1.6; }
+  .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,.55); display: none; align-items: center; justify-content: center; z-index: 50; }
+  .modal-bg.open { display: flex; }
+  .modal { background: #26272e; border: 1px solid #4a4b57; border-radius: 10px; padding: 18px; width: 430px; max-height: 82vh; overflow-y: auto; }
+  .modal h2 { font-size: 16px; margin-bottom: 12px; }
+  .modal label { font-size: 12px; color: #9a9ca6; display: block; margin-top: 10px; }
+  .modal input, .modal select { width: 100%; margin-top: 4px; }
+  .modal .row { margin-top: 14px; }
+  .tpl-item { padding: 8px 10px; background: #2c2d35; border-radius: 6px; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; font-size: 13px; }
+  .tpl-item small { color: #9a9ca6; }
+  .tpl-gen { display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; background: #2c2d35; padding: 10px 12px; border-radius: 8px; margin-bottom: 12px; }
+  .tpl-gen label { margin: 0; }
+  .tpl-gen input { width: 62px; margin-top: 4px; }
+  #tpl-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(178px, 1fr)); gap: 10px; }
+  .size-chip { border-radius: 20px; padding: 3px 14px; }
+  .size-chip.active { background: #f0b429; border-color: #f0b429; color: #1d1e24; font-weight: 600; }
+  .tpl-card { background: #2c2d35; border-radius: 8px; padding: 8px; display: flex; flex-direction: column; gap: 5px; aspect-ratio: 1 / 1.12; overflow: hidden; }
+  .tpl-thumb { flex: 1; min-height: 0; background: #1d1e24; border-radius: 5px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  .tpl-thumb img { max-width: 100%; max-height: 100%; display: block; }
+  .tpl-name { font-size: 12.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tpl-meta { font-size: 11px; color: #9a9ca6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tpl-ctrl { display: flex; gap: 4px; align-items: center; }
+  .tpl-ctrl .apply { flex: 1; }
+  .tpl-card select { width: 100%; font-size: 11px; padding: 2px; }
+  #text-editor { position: absolute; z-index: 20; display: none; }
+  #cover-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
+  #cover-slots { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 4px; }
+  .cover-slot { width: 118px; background: #2c2d35; border-radius: 7px; padding: 5px; cursor: pointer; text-align: center; font-size: 11.5px; color: #b9bbc4; }
+  .cover-slot img { width: 100%; height: 74px; object-fit: cover; border-radius: 4px; display: block; margin-bottom: 4px; background: #1d1e24; }
+  .cover-slot .slot-empty { height: 74px; display: flex; align-items: center; justify-content: center; background: #1d1e24; border-radius: 4px; margin-bottom: 4px; font-size: 22px; color: #6d6f7a; }
+  .cover-slot.active { outline: 2px solid #f0b429; color: #ffd97a; }
+  #cover-photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: 6px; max-height: 230px; overflow-y: auto; }
+  #cover-photos .photo-cell img { height: 56px; }
+  #cover-preview { display: flex; gap: 10px; }
+  #cover-preview figure { flex: 1; text-align: center; font-size: 11.5px; color: #9a9ca6; }
+  #cover-preview img { max-width: 100%; border-radius: 5px; background: #fff; }
+  #logo-thumb { height: 30px; background: #fff; border-radius: 4px; padding: 2px 6px; }
+  #sync-log { background: #17181c; border: 1px solid #3a3b44; border-radius: 6px; padding: 9px 11px; font-size: 12.5px; line-height: 1.65; height: 240px; overflow-y: auto; white-space: pre-wrap; margin-top: 10px; color: #cfd0d6; }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">PT <span>SMA</span></div>
+  <button id="btn-new">Mới</button>
+  <button id="btn-open">Mở…</button>
+  <button id="btn-autodesign" class="primary">Auto Design</button>
+  <button id="btn-save">Lưu</button>
+  <button id="btn-saveas">Lưu thành…</button>
+  <div class="sep"></div>
+  <button id="btn-undo">↩ Hoàn tác</button>
+  <button id="btn-redo">↪ Làm lại</button>
+  <div class="sep"></div>
+  <button id="btn-add-text">+ Chữ</button>
+  <button id="btn-add-rect">+ Hình nền</button>
+  <button id="btn-templates">Template</button>
+  <button id="btn-cover">Tạo bìa</button>
+  <button id="btn-sync">⟳ Cập nhật</button>
+  <button id="btn-psd">Nhập PSD</button>
+  <div class="sep"></div>
+  <button id="btn-export" class="primary">Xuất bản…</button>
+  <button id="license-badge" title="Trạng thái cấp phép của máy này">Quyền: …</button>
+  <div id="status">Chưa mở project nào</div>
+</header>
+<main>
+  <aside id="left">
+    <div class="tabs">
+      <button id="tab-photos" class="active">Ảnh</button>
+      <button id="tab-typos">Typo</button>
+    </div>
+    <div class="tabpage" id="page-photos">
+      <button id="btn-photos" style="width:100%">Chọn thư mục ảnh…</button>
+      <div id="photos-dir" style="font-size:11px;color:#9a9ca6;margin:6px 0;word-break:break-all"></div>
+      <select id="photo-filter">
+        <option value="all">Tất cả hướng ảnh</option>
+        <option value="landscape">Ảnh ngang</option>
+        <option value="portrait">Ảnh dọc</option>
+        <option value="square">Ảnh vuông</option>
+      </select>
+      <div id="photo-grid"><div class="empty">Chưa chọn thư mục ảnh. Kéo ảnh thả vào trang, hoặc bấm vào ảnh để đưa vào spread.</div></div>
+    </div>
+    <div class="tabpage" id="page-typos" style="display:none">
+      <button id="btn-typos-add" style="width:100%">＋ Thêm typo (PNG trong suốt)…</button>
+      <button id="btn-typos-folder" style="width:100%;margin-top:6px">＋ Thêm cả thư mục typo…</button>
+      <div style="font-size:11px;color:#9a9ca6;margin:6px 0;line-height:1.5">Thư viện typo của studio. Bấm vào một typo để chèn vào giữa spread hiện tại, sau đó kéo/scale như layer thường.</div>
+      <select id="typo-group-filter">
+        <option value="all">Tất cả nhóm typo</option>
+      </select>
+      <div id="typo-grid"><div class="empty">Đang tải…</div></div>
+    </div>
+  </aside>
+  <section id="center-col">
+    <section id="stage-wrap">
+      <div id="stage"></div>
+      <textarea id="text-editor" rows="3"></textarea>
+      <div id="hint">Kéo: dời khung · Ô vuông góc/cạnh: đổi cỡ · Nút tròn trên: xoay · Kéo vùng trống: chọn nhiều ảnh · Shift+nhấp: chọn thêm · Lăn chuột: zoom tại con trỏ · Space + kéo: di chuyển trang · Cắt/zoom ảnh: panel bên phải</div>
+      <div id="zoombar">
+        <button id="zoom-out">−</button>
+        <span id="zoom-level" style="align-self:center; min-width:42px; text-align:center; font-size:12px; color:#cfd0d8;">100%</span>
+        <button id="zoom-fit">Vừa khung</button>
+        <button id="zoom-100">1:1</button>
+        <button id="zoom-in">+</button>
+      </div>
+    </section>
+    <div id="spread-strip">
+      <div class="strip-controls">
+        <div class="row">
+          <button id="btn-spread-add">+ Spread</button>
+          <button id="btn-spread-dup">Nhân đôi</button>
+          <button id="btn-spread-del">Xoá</button>
+        </div>
+        <div class="row">
+          <button id="btn-tpl-prev" title="Đổi spread hiện tại sang mẫu khác có cùng số khung ảnh (hoặc phím ▲ khi không chọn layer nào)">◀ Mẫu</button>
+          <button id="btn-tpl-next" title="Đổi spread hiện tại sang mẫu khác có cùng số khung ảnh (hoặc phím ▼ khi không chọn layer nào)">Mẫu ▶</button>
+          <button id="btn-random" title="Dàn ngẫu nhiên vị trí + kích thước các ảnh trên spread này (phím R)">🎲 Ngẫu nhiên</button>
+        </div>
+      </div>
+      <div id="spread-list"><div class="empty">Mở một project để bắt đầu.</div></div>
+    </div>
+  </section>
+  <aside id="side">
+    <h3>Layer của spread</h3>
+    <div id="layer-list"><div class="empty">Chưa có dữ liệu.</div></div>
+    <div class="row">
+      <button id="btn-layer-up">Lên trên</button>
+      <button id="btn-layer-down">Xuống dưới</button>
+      <button id="btn-layer-dup">Nhân đôi</button>
+      <button id="btn-layer-del">Xoá layer</button>
+    </div>
+    <div id="props"></div>
+    <div id="notes"></div>
+  </aside>
+</main>
+
+<div class="modal-bg" id="modal-new">
+  <div class="modal">
+    <h2>Project album mới</h2>
+    <label>Tên album</label>
+    <input type="text" id="new-name" value="Album mới">
+    <label>Khổ trang</label>
+    <select id="new-preset">
+      <option value="30x30">30 × 30 cm (spread 60 × 30)</option>
+      <option value="25x35">25 × 35 cm (spread 50 × 35)</option>
+      <option value="30x20">30 × 20 cm (spread 60 × 20)</option>
+      <option value="custom">Tuỳ chỉnh…</option>
+    </select>
+    <div class="row" id="new-custom" style="display:none">
+      <span style="flex:1"><label>Rộng trang (cm)</label><input type="number" id="new-w" value="30" step="0.5"></span>
+      <span style="flex:1"><label>Cao trang (cm)</label><input type="number" id="new-h" value="30" step="0.5"></span>
+    </div>
+    <div class="row">
+      <button id="new-cancel">Huỷ</button>
+      <button id="new-ok" class="primary">Tạo project</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="modal-templates">
+  <div class="modal" style="width:920px">
+    <h2>Template dàn trang</h2>
+    <div class="tpl-gen">
+      <label>Ảnh ngang <input type="number" id="gen-h" min="0" max="12" value="2"></label>
+      <label>Ảnh dọc <input type="number" id="gen-v" min="0" max="12" value="2"></label>
+      <label>Ảnh vuông <input type="number" id="gen-s" min="0" max="12" value="0"></label>
+      <button id="gen-apply" class="primary">＋ Thêm ảnh — tạo &amp; áp vào spread</button>
+      <button id="gen-save">Lưu thành mẫu…</button>
+    </div>
+    <div class="tpl-gen">
+      <span id="samples-info" style="font-size:12.5px;color:#cfd0d6"></span>
+      <button id="btn-samples-add">＋ Tải ảnh mẫu của tôi…</button>
+      <button id="btn-samples-clear">Dùng ảnh mẫu sẵn</button>
+    </div>
+    <div class="tpl-gen" id="tpl-size-filter"></div>
+    <div class="tpl-gen">
+      <button id="tpl-import-folder-top" class="primary">＋ Nhập cả thư mục PSD…</button>
+      <span style="font-size:12.5px;color:#9a9ca6">Nhập lại PSD cùng tên sẽ thay thế bản cũ tại chỗ — khỏi cần xoá trước.</span>
+    </div>
+    <div id="tpl-list"></div>
+    <div class="row">
+      <button id="tpl-save-current">Lưu spread hiện tại thành template…</button>
+      <button id="tpl-import-folder">Nhập cả thư mục PSD…</button>
+      <button id="tpl-close">Đóng</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="modal-grouppick">
+  <div class="modal">
+    <h2>Chọn nhóm</h2>
+    <div id="gp-info" style="font-size:13px;line-height:1.6;color:#cfd0d6"></div>
+    <label>Nhóm</label>
+    <select id="gp-select"></select>
+    <div class="row">
+      <button id="gp-skip">Bỏ qua</button>
+      <button id="gp-apply" class="primary">Gán nhóm</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="modal-export">
+  <div class="modal">
+    <h2>Xuất bản album</h2>
+    <label>Định dạng</label>
+    <select id="exp-format">
+      <option value="jpg">JPG — mỗi spread một file</option>
+      <option value="pdf">PDF — gộp tất cả vào một file</option>
+    </select>
+    <label style="display:flex;gap:8px;align-items:center;margin-top:14px;color:#e8e9eb;font-size:13px">
+      <input type="checkbox" id="exp-bleed" style="width:auto"> Cộng bleed 0,3 cm (chỉ bật khi nhà in yêu cầu)
+    </label>
+    <div style="font-size:12px;color:#9a9ca6;margin-top:10px;line-height:1.5">Xuất ở 300 dpi, đúng khổ thành phẩm. Mặc định không cộng bleed theo quyết định của studio.</div>
+    <div class="row">
+      <button id="exp-cancel">Huỷ</button>
+      <button id="exp-ok" class="primary">Xuất</button>
+    </div>
+  </div>
+</div>
+
+
+<div class="modal-bg" id="modal-cover">
+  <div class="modal" style="width:920px">
+    <h2>Tạo bìa album</h2>
+    <div id="cover-list-view">
+      <div class="tpl-gen">
+        <button id="cover-import" class="primary">＋ Nhập PSD bìa…</button>
+        <button id="cover-import-folder">Nhập cả thư mục PSD bìa…</button>
+        <span style="flex:1"></span>
+        <span id="logo-info"></span>
+        <button id="btn-logo">Chọn logo studio…</button>
+      </div>
+      <div class="tpl-gen">
+        <label style="display:flex;align-items:center;gap:8px;margin:0">Cỡ logo bìa sau <input type="range" id="logo-scale" min="10" max="60" step="1" value="30" style="width:150px"> <span id="logo-scale-val">30%</span></label>
+        <span style="font-size:12px;color:#9a9ca6">Logo chỉ cần tải một lần — app dùng mãi đến khi bạn đổi logo khác.</span>
+      </div>
+      <div style="font-size:12px;color:#9a9ca6;margin-bottom:10px;line-height:1.5">Mẫu bìa là PSD <b>1 trang</b> (30×30, 25×35…) có layer ảnh đặt tên PHOTO_1, PHOTO_2… Bấm “Chọn mẫu này”, gán ảnh theo số khe, rồi <b>chèn spread BÌA vào album</b>: bìa sau (trắng + logo giữa) tự ghép bên trái, bìa trước bên phải, nằm chung với các spread của album.</div>
+      <div class="tpl-gen" id="cover-size-filter"></div>
+      <div id="cover-list"></div>
+      <div class="row">
+        <button id="cover-close">Đóng</button>
+      </div>
+    </div>
+    <div id="cover-assign-view" style="display:none">
+      <div style="display:flex;gap:10px;align-items:center;margin-bottom:10px">
+        <button id="cover-back">◀ Danh sách mẫu bìa</button>
+        <b id="cover-sel-name"></b>
+        <span id="cover-sel-meta" style="color:#9a9ca6;font-size:12px"></span>
+      </div>
+      <div id="cover-slots"></div>
+      <div style="font-size:12px;color:#9a9ca6;margin:6px 0;line-height:1.5">Bấm vào một khe để chọn, rồi bấm ảnh bên dưới để gán — hoặc bấm ảnh để điền lần lượt vào khe trống tiếp theo. Ảnh lấy từ panel Ảnh bên trái.</div>
+      <div id="cover-photos"></div>
+      <div id="cover-preview"></div>
+      <div class="row">
+        <button id="cover-close2">Đóng</button>
+        <button id="cover-export">Xuất file JPG riêng…</button>
+        <button id="cover-insert" class="primary">＋ Chèn spread BÌA vào album</button>
+      </div>
+      <div id="cover-note" style="font-size:12.5px;color:#b7e4c7;margin-top:8px;line-height:1.5"></div>
+    </div>
+  </div>
+</div>
+
+
+<div class="modal-bg" id="modal-sync">
+  <div class="modal" style="width:680px">
+    <h2>Cập nhật thư viện từ Google Drive</h2>
+    <div style="font-size:12.5px;color:#9a9ca6;line-height:1.55">Dán liên kết thư mục Drive <b>tổng</b> (bên trong có 3 thư mục con tên <b>PSD</b>, <b>BIA</b>, <b>TYPO</b>). Thư mục cần được chia sẻ dạng <b>“Bất kỳ ai có đường liên kết đều xem được”</b>. Khi bấm Cập nhật, app chỉ tải những file <b>mới</b> — file đã có trong thư viện sẽ được bỏ qua, không ghi đè.</div>
+    <div id="sync-link-block">
+      <label>Liên kết thư mục Drive tổng</label>
+      <input type="text" id="sync-url" placeholder="https://drive.google.com/drive/folders/…">
+    </div>
+    <div id="sync-configured" style="display:none;font-size:13px;color:#8fd694;background:#1d2a1e;border:1px solid #35543a;border-radius:7px;padding:9px 11px">✓ Đã cấu hình thư mục thư viện. Liên kết được <b>mã hoá</b> và <b>ẩn</b> — app không hiển thị lại. Bấm “Cập nhật ngay” để tải các file mới.</div>
+    <div class="row">
+      <button id="sync-save">Lưu liên kết</button>
+      <button id="sync-change" style="display:none">Đổi liên kết</button>
+      <button id="sync-run" class="primary">⟳ Cập nhật ngay</button>
+      <button id="sync-close">Đóng</button>
+    </div>
+    <div id="sync-log">Chưa chạy cập nhật.</div>
+  </div>
+</div>
+
+
+<div class="modal-bg" id="modal-license">
+  <div class="modal" style="width:520px">
+    <h2>Quyền sử dụng PT SMA</h2>
+    <div style="font-size:13px;line-height:1.6;color:#cfd0d6">Mã máy của máy này (gửi cho quản trị khi cần cấp phép hoặc gia hạn):</div>
+    <div id="lic-code" style="font-size:21px;font-weight:700;letter-spacing:.06em;background:#17181c;border:1px solid #4a4b57;border-radius:7px;padding:10px 12px;text-align:center;margin:10px 0;color:#ffd97a">SMA-…</div>
+    <div id="lic-detail" style="font-size:13px;line-height:1.7;color:#cfd0d6"></div>
+    <div class="row">
+      <button id="lic-copy">Sao chép mã máy</button>
+      <button id="lic-recheck" class="primary">Kiểm tra lại</button>
+      <button id="lic-close">Đóng</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="modal-autodesign">
+  <div class="modal">
+    <h2>Auto Design — dàn trang tự động</h2>
+    <div id="ad-info" style="font-size:13px;line-height:1.6;color:#cfd0d6"></div>
+    <label>Số spread (để trống = tự động theo số ảnh)</label>
+    <input type="number" id="ad-count" min="1" step="1" placeholder="Tự động">
+    <label>Cách áp dụng</label>
+    <select id="ad-mode">
+      <option value="replace">Thay toàn bộ spread hiện tại</option>
+      <option value="append">Thêm vào cuối album</option>
+    </select>
+    <label style="display:flex;gap:7px;align-items:center;margin-top:12px;cursor:pointer">
+      <input type="checkbox" id="ad-fav" style="width:auto"> Ưu tiên mẫu yêu thích ★ (chỉ dùng các mẫu đã gắn sao)
+    </label>
+    <label style="display:flex;gap:7px;align-items:flex-start;margin-top:8px;cursor:pointer">
+      <input type="checkbox" id="ad-scenes" style="width:auto;margin-top:2px" checked>
+      <span>Không trộn các bộ ảnh khác phông nền vào chung một spread (app tự nhận diện từng bộ theo màu nền + giờ chụp: ngoại cảnh / nền trơn / nền vải…)</span>
+    </label>
+    <div id="ad-scenes-info" style="font-size:12px;color:#9a9ca6;margin-top:4px"></div>
+    <div id="ad-groups" style="margin-top:6px"></div>
+    <div style="font-size:12px;color:#9a9ca6;margin-top:10px;line-height:1.5">App xếp ảnh theo giờ chụp (EXIF), tự chọn layout cho từng spread và ghép ảnh theo hướng trước, tỉ lệ gần nhất sau để hạn chế cắt ảnh. Dàn xong bạn vẫn chỉnh tay từng spread như bình thường, và có thể Hoàn tác nếu chưa ưng.</div>
+    <div class="row">
+      <button id="ad-cancel">Huỷ</button>
+      <button id="ad-ok" class="primary">Dàn tự động</button>
+    </div>
+  </div>
+</div>
+
+<script src="../../node_modules/konva/konva.min.js"></script>
+<script src="../autodesign.js"></script>
+<script src="../spacing.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

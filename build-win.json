@@ -1,0 +1,16 @@
+{
+ "appId": "vn.ptsma.album",
+ "files": [
+  "main.js",
+  "preload.js",
+  "src/**/*",
+  "package.json",
+  "!**/*.map",
+  "license-config.json"
+ ],
+ "productName": "PT SMA",
+ "win": {
+  "signAndEditExecutable": false,
+  "target": "zip"
+ }
+}

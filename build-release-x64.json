@@ -1,0 +1,20 @@
+{
+ "appId": "vn.ptsma.album",
+ "productName": "PT SMA",
+ "files": [
+  "main.js",
+  "preload.js",
+  "src/**/*",
+  "package.json",
+  "license-config.json",
+  "!**/*.map"
+ ],
+ "electronLanguages": [
+  "en",
+  "vi"
+ ],
+ "mac": {
+  "identity": null,
+  "target": "dir"
+ }
+}

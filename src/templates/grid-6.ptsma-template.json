@@ -1,0 +1,40 @@
+{
+  "format": "ptsma-template",
+  "version": 1,
+  "kind": "layout",
+  "name": "Ảnh chính trái + 2 nhỏ phải",
+  "album": {
+    "pageWidth": 30,
+    "pageHeight": 30,
+    "dpi": 300
+  },
+  "layers": [
+    {
+      "kind": "photo",
+      "rotation": 0,
+      "opacity": 1,
+      "xf": 0,
+      "yf": 0,
+      "wf": 0.62,
+      "hf": 1
+    },
+    {
+      "kind": "photo",
+      "rotation": 0,
+      "opacity": 1,
+      "xf": 0.64,
+      "yf": 0.04,
+      "wf": 0.32,
+      "hf": 0.45
+    },
+    {
+      "kind": "photo",
+      "rotation": 0,
+      "opacity": 1,
+      "xf": 0.64,
+      "yf": 0.51,
+      "wf": 0.32,
+      "hf": 0.45
+    }
+  ]
+}

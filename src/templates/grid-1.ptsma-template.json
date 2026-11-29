@@ -1,0 +1,22 @@
+{
+  "format": "ptsma-template",
+  "version": 1,
+  "kind": "layout",
+  "name": "Toàn trang (1 ảnh tràn)",
+  "album": {
+    "pageWidth": 30,
+    "pageHeight": 30,
+    "dpi": 300
+  },
+  "layers": [
+    {
+      "kind": "photo",
+      "rotation": 0,
+      "opacity": 1,
+      "xf": 0,
+      "yf": 0,
+      "wf": 1,
+      "hf": 1
+    }
+  ]
+}

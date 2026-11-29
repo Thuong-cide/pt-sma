@@ -1,0 +1,8 @@
+node_modules/
+dist/
+dist-release/
+.img-stash/
+*.log
+psd-test-out/
+test-psd-out/
+.DS_Store
